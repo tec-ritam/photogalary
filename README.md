@@ -1,4 +1,4 @@
-# 📸 PixVerse — Modern Cloud Photo Gallery & Media Suite
+# PixVerse - Modern Cloud Photo Gallery & Media Suite
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -7,43 +7,43 @@
 [![Express](https://img.shields.io/badge/Express-Backend_API-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Netlify](https://img.shields.io/badge/Netlify-Deployed-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://www.netlify.com/)
 
-**PixVerse** is a modern, responsive web application and cloud media suite designed to provide a privacy-conscious, feature-rich alternative to services like Google Photos and Apple Photos. It combines **multi-user cloud storage**, **interactive timelines**, **in-browser photo editing**, and **Instagram-style memories** in a clean, high-performance interface.
+PixVerse is a modern, responsive web application and cloud media suite designed to provide a privacy-conscious, feature-rich alternative to services like Google Photos and Apple Photos. It combines multi-user cloud storage, interactive timelines, in-browser photo editing, and memories in a clean, high-performance interface.
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-### 📅 1. Interactive Timeline & Masonry Gallery
+### 1. Interactive Timeline & Masonry Gallery
 - Displays your photo stream chronologically with intuitive date group separators.
 - Responsive masonry grid with lazy loading and high-resolution thumbnail generation.
 
-### ✨ 2. Memories Bar & Stories View
+### 2. Memories Bar & Stories View
 - Relive past events with auto-curated "On this day" moments.
-- Interactive full-screen **Stories Modal** with auto-advance and touch swipe gestures.
+- Interactive full-screen Stories Modal with auto-advance and touch swipe gestures.
 
-### 🎨 3. Built-In In-Browser Photo Editor
+### 3. Built-In In-Browser Photo Editor
 - Fine-tune images directly inside the browser before sharing or saving.
-- Real-time sliders for **Brightness**, **Contrast**, **Saturation**, and one-click artistic filters (Vintage, Noir, Vivid, Warm).
+- Real-time controls for Brightness, Contrast, Saturation, and one-click artistic filters (Vintage, Noir, Vivid, Warm).
 
-### 📁 4. Smart Album Management & Multi-Select
+### 4. Smart Album Management & Multi-Select
 - Organize photos into custom albums with custom covers.
 - Multi-select action bar to favorite, download, add to album, or soft-delete multiple items simultaneously.
 
-### 🔍 5. Immersive Lightbox & Metadata Viewer
+### 5. Immersive Lightbox & Metadata Viewer
 - High-fidelity full-screen photo preview with zoom and pan capabilities.
 - Inspect detailed EXIF metadata including capture date, resolution, file size, and upload timestamps.
 
-### 🗑️ 6. Trash & Soft-Delete Recovery System
+### 6. Trash & Soft-Delete Recovery System
 - Two-stage deletion process prevents accidental data loss.
 - Soft-deleted photos can be restored back to the gallery with one click or permanently purged.
 
-### 🔐 7. Multi-User Isolation & Cloud Architecture
-- Built on **Supabase PostgreSQL** with automated database migrations and Row-Level Security (RLS).
-- Dedicated media buckets on **Supabase Storage** for scalable asset hosting.
+### 7. Multi-User Isolation & Cloud Architecture
+- Built on Supabase PostgreSQL with automated database migrations and Row-Level Security (RLS).
+- Dedicated media buckets on Supabase Storage for scalable asset hosting.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
@@ -57,7 +57,7 @@
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 photogalary/
@@ -87,12 +87,12 @@ photogalary/
 
 ---
 
-## 🚀 Quick Start Guide
+## Quick Start Guide
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (version 18+)
-- [Git](https://git-scm.com/)
-- A free [Supabase](https://supabase.com/) account
+- Node.js (version 18+)
+- Git
+- A free Supabase account
 
 ### 1. Clone the Repository
 ```bash
@@ -108,7 +108,7 @@ npm install
 # Start Vite development server
 npm run dev
 ```
-The app will be running at **`http://localhost:5173`**.
+The app will be running at `http://localhost:5173`.
 
 ### 3. Backend Setup (Optional for standalone API)
 ```bash
@@ -116,7 +116,7 @@ cd server
 npm install
 npm start
 ```
-The backend API starts on **`http://localhost:5000`**.
+The backend API starts on `http://localhost:5000`.
 
 ### 4. Environment Variables
 Create a `.env` file in the root directory:
@@ -133,7 +133,7 @@ Generates production-ready static assets in `dist/`.
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Ritam Bhoumik**  
 - **Department**: Department of Computational Sciences, Brainware University  
