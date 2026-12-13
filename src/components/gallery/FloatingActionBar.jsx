@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function FloatingActionBar({
   selectedPhotoIds,
   activePhotos,
@@ -18,44 +20,52 @@ export default function FloatingActionBar({
       a.click();
     });
     if (addToast) {
-      addToast(`Downloading ${selectedList.length} photos...`, "info");
+      addToast(`Downloading ${selectedList.length} selected photos`, "info");
     }
   };
 
   return (
-    <div className="gp-floating-action-bar">
-      <div className="gp-selection-count">
+    <div className="pv-floating-action-bar" role="toolbar" aria-label="Selection actions">
+      <div className="pv-selection-count">
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={onClearSelection}
-          title="Close selection"
+          title="Clear selection"
+          aria-label="Clear selection"
         >
-          <span className="material-symbols-outlined">close</span>
+          <Icon name="close" size={16} />
         </button>
-        <strong>{selectedPhotoIds.size} selected</strong>
+        <span className="pv-mono">{selectedPhotoIds.size} selected</span>
       </div>
 
-      <div className="gp-floating-actions">
+      <div className="pv-floating-actions">
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={() => onBatchFavorite(true)}
-          title="Add to Favorites"
+          title="Add to favorites"
+          aria-label="Add selected to favorites"
         >
-          <span className="material-symbols-outlined">star</span>
+          <Icon name="star_border" size={18} />
         </button>
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={onBatchTrash}
-          title="Move selected to Trash"
+          title="Move to trash"
+          aria-label="Move selected to trash"
         >
-          <span className="material-symbols-outlined">delete</span>
+          <Icon name="delete" size={18} />
         </button>
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={handleDownloadSelected}
           title="Download selected"
+          aria-label="Download selected"
         >
-          <span className="material-symbols-outlined">download</span>
+          <Icon name="download" size={18} />
         </button>
       </div>
     </div>

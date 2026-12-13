@@ -1,4 +1,5 @@
 import EmptyState from "../common/EmptyState.jsx";
+import Icon from "../common/Icon.jsx";
 
 export default function TrashView({
   activePhotos,
@@ -6,43 +7,45 @@ export default function TrashView({
   permanentlyDeletePhoto,
 }) {
   return (
-    <div className="gp-trash-view">
-      <div className="gp-view-header">
-        <h2>🗑️ Trash</h2>
-        <p>Items in trash can be restored or permanently removed from SQLite database</p>
+    <div className="pv-trash-view">
+      <div className="pv-view-header">
+        <h1>Trash</h1>
+        <p>Deleted items stay recoverable until you remove them permanently</p>
       </div>
 
       {activePhotos.length > 0 ? (
-        <div className="gp-photo-grid">
+        <div className="pv-photo-grid">
           {activePhotos.map((photo) => (
-            <div key={photo.id} className="gp-photo-card gp-trashed-card">
+            <div key={photo.id} className="pv-photo-card pv-trashed-card">
               <img src={photo.url} alt={photo.title} />
-              <div className="gp-trash-actions">
+              <div className="pv-trash-actions">
                 <button
-                  className="gp-btn-restore"
+                  type="button"
+                  className="pv-btn-restore"
                   onClick={(e) => {
                     e.stopPropagation();
                     restorePhoto(photo.id, e);
                   }}
                   title="Restore photo"
                 >
-                  <span className="material-symbols-outlined">restore</span>
-                  Restore
+                  <Icon name="restore" size={14} />
+                  <span>Restore</span>
                 </button>
                 <button
-                  className="gp-btn-delete-perm"
+                  type="button"
+                  className="pv-btn-delete-perm"
                   onClick={(e) => {
                     e.stopPropagation();
                     permanentlyDeletePhoto(photo.id, e);
                   }}
                   title="Delete permanently"
                 >
-                  <span className="material-symbols-outlined">delete_forever</span>
-                  Delete
+                  <Icon name="delete_forever" size={14} />
+                  <span>Delete</span>
                 </button>
               </div>
-              <div className="gp-photo-bottom-info">
-                <span>{photo.title}</span>
+              <div className="pv-photo-bottom-info">
+                <span className="pv-photo-title">{photo.title}</span>
               </div>
             </div>
           ))}
@@ -51,7 +54,7 @@ export default function TrashView({
         <EmptyState
           icon="delete_outline"
           title="Trash is empty"
-          description="Photos you delete will appear here before being permanently erased."
+          description="Photographs you delete remain here until permanently erased."
         />
       )}
     </div>

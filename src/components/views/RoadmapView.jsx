@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function RoadmapView({
   features,
   newFeatureTitle,
@@ -8,42 +10,50 @@ export default function RoadmapView({
   onUpvoteFeature,
 }) {
   return (
-    <div className="gp-roadmap-view">
-      <div className="gp-view-header">
-        <h2>💡 Feature Suggestions & Roadmap</h2>
-        <p>Suggest new capabilities for your PixVerse gallery or vote on community ideas</p>
+    <div className="pv-roadmap-view">
+      <div className="pv-view-header">
+        <h1>Suggestions & roadmap</h1>
+        <p>Propose capabilities for the archive or vote on planned work</p>
       </div>
 
-      <div className="gp-feature-input-box">
-        <h3>Propose a Feature or Album Type</h3>
+      <div className="pv-feature-input-box">
+        <h3>Propose a feature</h3>
         <input
           type="text"
-          placeholder="e.g. AI Magic Eraser, Smart Tagging, 3D Canvas, AI Filters..."
+          placeholder="Feature title"
           value={newFeatureTitle}
           onChange={(e) => setNewFeatureTitle(e.target.value)}
         />
         <textarea
-          placeholder="Describe your idea in detail..."
-          rows={2}
+          placeholder="Describe how this improves your archive workflow"
+          rows={3}
           value={newFeatureDesc}
           onChange={(e) => setNewFeatureDesc(e.target.value)}
         />
-        <button className="gp-upload-btn" onClick={onSubmitProposal}>
-          Submit Proposal
-        </button>
+        <div className="pv-feature-form-actions">
+          <button
+            type="button"
+            className="pv-btn-primary"
+            onClick={onSubmitProposal}
+          >
+            Submit proposal
+          </button>
+        </div>
       </div>
 
-      <div className="gp-features-list">
+      <div className="pv-features-list">
         {features.map((feat) => (
-          <div key={feat.id} className="gp-feature-card">
+          <div key={feat.id} className="pv-feature-card">
             <button
-              className="gp-vote-btn"
+              type="button"
+              className="pv-vote-btn"
               onClick={() => onUpvoteFeature(feat.id)}
+              title="Upvote suggestion"
             >
-              <span className="material-symbols-outlined">arrow_upward</span>
-              <strong>{feat.votes}</strong>
+              <Icon name="arrow_upward" size={16} />
+              <span className="pv-mono">{feat.votes}</span>
             </button>
-            <div className="gp-feature-info">
+            <div className="pv-feature-info">
               <h4>{feat.title}</h4>
               <p>{feat.description}</p>
             </div>

@@ -1,7 +1,8 @@
+import Icon from "../common/Icon.jsx";
+
 export default function UploadModal({
   isOpen,
   pendingFiles,
-  setPendingFiles,
   uploadCustomTitle,
   setUploadCustomTitle,
   allAvailableCategories,
@@ -17,73 +18,74 @@ export default function UploadModal({
 
   return (
     <div
-      className="gp-modal-backdrop"
+      className="pv-modal-backdrop"
       onClick={() => !isUploading && onClose()}
     >
       <div
-        className="gp-modal-card gp-upload-dialog-card"
+        className="pv-modal-card pv-upload-dialog"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="gp-modal-header">
-          <div className="gp-upload-modal-title">
-            <span className="material-symbols-outlined gp-upload-icon-pulse">
-              cloud_upload
-            </span>
+        <div className="pv-modal-header">
+          <div className="pv-upload-title-group">
+            <div className="pv-upload-icon-box">
+              <Icon name="cloud_upload" size={18} />
+            </div>
             <div>
-              <h3>Upload to PixVerse</h3>
-              <p>
-                {pendingFiles.length} photo
-                {pendingFiles.length > 1 ? "s" : ""} selected
+              <h3>Upload photographs</h3>
+              <p className="pv-mono">
+                {pendingFiles.length} {pendingFiles.length === 1 ? "file selected" : "files selected"}
               </p>
             </div>
           </div>
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={onClose}
             disabled={isUploading}
+            aria-label="Close upload dialog"
           >
-            <span className="material-symbols-outlined">close</span>
+            <Icon name="close" size={18} />
           </button>
         </div>
 
-        {/* Thumbnail previews */}
-        <div className="gp-upload-preview-strip">
+        <div className="pv-upload-preview-strip">
           {pendingFiles.map((p, idx) => (
-            <div key={idx} className="gp-upload-thumb-item">
+            <div key={idx} className="pv-upload-thumb">
               <img src={p.url} alt={p.name} />
-              <span className="gp-upload-thumb-name" title={p.name}>
+              <span className="pv-upload-thumb-name" title={p.name}>
                 {p.name}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Custom Title (Optional) */}
-        <div className="gp-input-field" style={{ marginTop: "14px" }}>
-          <label>Photo Title (Optional)</label>
-          <input
-            type="text"
-            placeholder={
-              pendingFiles[0]?.name.replace(/\.[^/.]+$/, "") || "Custom title"
-            }
-            value={uploadCustomTitle}
-            onChange={(e) => setUploadCustomTitle(e.target.value)}
-          />
+        <div className="pv-field">
+          <label htmlFor="upload-custom-title">Title (optional)</label>
+          <div className="pv-input-box">
+            <input
+              id="upload-custom-title"
+              type="text"
+              placeholder={
+                pendingFiles[0]?.name.replace(/\.[^/.]+$/, "") || "Frame title"
+              }
+              value={uploadCustomTitle}
+              onChange={(e) => setUploadCustomTitle(e.target.value)}
+            />
+          </div>
         </div>
 
-        {/* Category Selector with Default = "My Uploads" */}
-        <div className="gp-upload-category-section">
-          <label className="gp-upload-category-label">
-            Choose Category / Album:
-            <span className="gp-default-badge">(Default: My Uploads)</span>
-          </label>
+        <div className="pv-upload-category-section">
+          <div className="pv-field-row">
+            <label>Destination album</label>
+            <span className="pv-mono pv-muted-meta">Default: My Uploads</span>
+          </div>
 
-          <div className="gp-category-chips-selector">
+          <div className="pv-category-chips-selector">
             {allAvailableCategories.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`gp-category-select-pill ${
+                className={`pv-category-select-pill ${
                   selectedUploadCategory === cat && !customUploadCategory
                     ? "active"
                     : ""
@@ -93,35 +95,26 @@ export default function UploadModal({
                   setCustomUploadCategory("");
                 }}
               >
-                {cat === "My Uploads"
-                  ? "📁 My Uploads"
-                  : cat === "Nature"
-                  ? "🌿 Nature"
-                  : cat === "Travel"
-                  ? "✈️ Travel"
-                  : cat === "Architecture"
-                  ? "🏛️ Architecture"
-                  : `📁 ${cat}`}
+                {cat}
               </button>
             ))}
           </div>
 
-          {/* Or Create / Enter Custom Category */}
-          <div className="gp-custom-cat-input-group">
-            <span className="material-symbols-outlined">add_circle_outline</span>
+          <div className="pv-input-box pv-custom-cat-box">
+            <Icon name="add" size={16} className="pv-input-icon" />
             <input
               type="text"
-              placeholder="Or type a new album / category name..."
+              placeholder="Or enter a new album name"
               value={customUploadCategory}
               onChange={(e) => setCustomUploadCategory(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="gp-modal-actions" style={{ marginTop: "20px" }}>
+        <div className="pv-modal-actions">
           <button
             type="button"
-            className="gp-btn-text"
+            className="pv-btn-secondary"
             onClick={onClose}
             disabled={isUploading}
           >
@@ -130,21 +123,19 @@ export default function UploadModal({
 
           <button
             type="button"
-            className="gp-btn-primary gp-upload-confirm-btn"
+            className="pv-btn-primary pv-upload-confirm-btn"
             onClick={onConfirm}
             disabled={isUploading}
           >
             {isUploading ? (
               <>
-                <span className="material-symbols-outlined gp-spin">
-                  progress_activity
-                </span>
-                Uploading...
+                <Icon name="progress_activity" size={16} />
+                <span>Uploading</span>
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined">cloud_upload</span>
-                Upload Photos
+                <Icon name="cloud_upload" size={16} />
+                <span>Upload frames</span>
               </>
             )}
           </button>

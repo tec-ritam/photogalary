@@ -1,4 +1,5 @@
 import PixVerseLogo from "../common/PixVerseLogo.jsx";
+import Icon from "../common/Icon.jsx";
 
 export default function Navbar({
   sidebarCollapsed,
@@ -24,87 +25,94 @@ export default function Navbar({
   handleLogout,
 }) {
   return (
-    <header className="gp-appbar">
-      <div className="gp-appbar-left">
+    <header className="pv-appbar">
+      <div className="pv-appbar-left">
         <button
-          className="gp-icon-btn gp-menu-toggle"
+          type="button"
+          className="pv-icon-btn pv-menu-toggle"
           onClick={() => setSidebarCollapsed((c) => !c)}
-          title="Main menu"
+          title="Toggle navigation"
+          aria-label="Toggle navigation"
+          aria-expanded={!sidebarCollapsed}
         >
-          <span className="material-symbols-outlined">menu</span>
+          <Icon name="menu" size={18} />
         </button>
 
-        <div
-          className="gp-logo"
+        <button
+          type="button"
+          className="pv-logo"
           onClick={() => {
             setActiveTab("photos");
             setSelectedCategory("All");
           }}
         >
-          <PixVerseLogo size={36} />
-          <span className="gp-logo-text">
-            Pix<span className="gp-logo-subtext">Verse</span>
-          </span>
-        </div>
+          <PixVerseLogo size={26} />
+          <span className="pv-logo-text">PixVerse</span>
+        </button>
       </div>
 
-      {/* ── Search Bar ── */}
-      <div className="gp-search-wrapper">
-        <div className="gp-search-box">
-          <span className="material-symbols-outlined gp-search-icon">search</span>
+      {/* Search Bar */}
+      <div className="pv-search-wrapper">
+        <div className="pv-search-box">
+          <Icon name="search" size={16} className="pv-search-icon" />
           <input
             type="text"
-            placeholder="Search your photos, people, places, documents..."
+            placeholder="Search photos"
+            aria-label="Search photos"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           {search && (
             <button
-              className="gp-search-clear"
+              type="button"
+              className="pv-search-clear"
               onClick={() => setSearch("")}
               title="Clear search"
+              aria-label="Clear search"
             >
-              <span className="material-symbols-outlined">close</span>
+              <Icon name="close" size={14} />
             </button>
           )}
         </div>
       </div>
 
-      {/* ── Appbar Right Controls ── */}
-      <div className="gp-appbar-right">
-        {/* Cloud Sync Status */}
+      {/* Right Controls */}
+      <div className="pv-appbar-right">
         <div
-          className={`gp-sync-badge ${backendStatus}`}
+          className={`pv-sync-badge ${backendStatus === "online" ? "online" : "offline"}`}
           title={
             backendStatus === "online"
-              ? "SQLite Cloud Sync: Online"
-              : "Backend Offline (Local Cache)"
+              ? "Cloud sync online"
+              : "Offline local cache"
           }
         >
-          <span className="material-symbols-outlined gp-sync-icon">
-            {backendStatus === "online" ? "cloud_done" : "cloud_off"}
+          <span
+            className={`pv-status-dot ${backendStatus === "online" ? "online" : "offline"}`}
+            aria-hidden="true"
+          />
+          <span className="pv-sync-label">
+            {backendStatus === "online" ? "Synced" : "Local"}
           </span>
         </div>
 
-        {/* Theme Toggle */}
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={() => setDarkMode(!darkMode)}
-          title={darkMode ? "Switch to Light Theme" : "Switch to Dark Theme"}
+          title={darkMode ? "Switch to light paper theme" : "Switch to darkroom theme"}
+          aria-label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
         >
-          <span className="material-symbols-outlined">
-            {darkMode ? "light_mode" : "dark_mode"}
-          </span>
+          <Icon name={darkMode ? "light_mode" : "dark_mode"} size={18} />
         </button>
 
-        {/* Upload Button */}
         <button
-          className="gp-upload-btn"
+          type="button"
+          className="pv-btn-secondary pv-upload-btn"
           onClick={() => fileInputRef.current && fileInputRef.current.click()}
-          title="Upload photos to database"
+          title="Upload photos"
         >
-          <span className="material-symbols-outlined">cloud_upload</span>
-          <span className="gp-upload-btn-text">Upload</span>
+          <Icon name="cloud_upload" size={16} />
+          <span className="pv-upload-btn-text">Upload</span>
         </button>
         <input
           ref={fileInputRef}
@@ -115,71 +123,75 @@ export default function Navbar({
           onChange={handleFileSelect}
         />
 
-        {/* PixVerse Account Profile Button */}
-        {user ? (
-          <div className="gp-user-menu-wrapper" ref={userMenuRef}>
+        {user && (
+          <div className="pv-user-menu-wrapper" ref={userMenuRef}>
             <button
-              className="gp-avatar-btn"
+              type="button"
+              className="pv-avatar-btn"
               onClick={() => setUserMenuOpen((o) => !o)}
-              title={`PixVerse Account: ${user.name || user.username} (${user.email})`}
+              title={`${user.name || user.username} (${user.email})`}
+              aria-label="Account menu"
             >
-              <div
-                className="gp-avatar-ring"
-                style={{ backgroundColor: user.avatarColor || "#4285f4" }}
+              <span
+                className="pv-avatar-circle"
+                style={{ backgroundColor: user.avatarColor || "#b43b0e" }}
               >
-                <span className="gp-avatar-letter">
-                  {(user.name || user.username || "P").charAt(0).toUpperCase()}
-                </span>
-              </div>
+                {(user.name || user.username || "P").charAt(0).toUpperCase()}
+              </span>
             </button>
 
             {userMenuOpen && (
-              <div className="gp-account-popover">
-                <div className="gp-account-header">
+              <div className="pv-account-popover">
+                <div className="pv-account-header">
                   <div
-                    className="gp-account-avatar-large"
-                    style={{ backgroundColor: user.avatarColor || "#4285f4" }}
+                    className="pv-account-avatar-large"
+                    style={{ backgroundColor: user.avatarColor || "#b43b0e" }}
                   >
                     {(user.name || user.username || "P").charAt(0).toUpperCase()}
                   </div>
-                  <h4>{user.name || user.username}</h4>
-                  <span className="gp-account-email">{user.email}</span>
-                  <span className="gp-account-pill">{user.role || "PixVerse Member"}</span>
+                  <div className="pv-account-meta">
+                    <h4>{user.name || user.username}</h4>
+                    <span className="pv-account-email">{user.email}</span>
+                    <span className="pv-account-role">{user.role || "Member"}</span>
+                  </div>
                 </div>
 
-                <div className="gp-popover-divider" />
+                <div className="pv-popover-divider" />
 
                 <button
-                  className="gp-popover-item"
+                  type="button"
+                  className="pv-popover-item"
                   onClick={() => {
                     setActiveTab("photos");
                     setSelectedCategory("My Uploads");
                     setUserMenuOpen(false);
                   }}
                 >
-                  <span className="material-symbols-outlined">collections</span>
-                  My Uploaded Photos
+                  <Icon name="collections" size={16} />
+                  <span>My uploads</span>
                 </button>
 
                 <button
-                  className="gp-popover-item"
+                  type="button"
+                  className="pv-popover-item"
                   onClick={() => {
                     setProfileForm({
                       name: user.name || "",
                       email: user.email || "",
-                      avatarColor: user.avatarColor || "#4285f4",
+                      avatarColor: user.avatarColor || "#b43b0e",
                       bio: user.bio || "",
                     });
                     setProfileModalOpen(true);
                     setUserMenuOpen(false);
                   }}
                 >
-                  <span className="material-symbols-outlined">manage_accounts</span>
-                  Manage Account & Profile
+                  <Icon name="manage_accounts" size={16} />
+                  <span>Account settings</span>
                 </button>
 
                 <button
-                  className="gp-popover-item"
+                  type="button"
+                  className="pv-popover-item"
                   onClick={() => {
                     setAuthMode("login");
                     setAuthError("");
@@ -187,34 +199,23 @@ export default function Navbar({
                     setUserMenuOpen(false);
                   }}
                 >
-                  <span className="material-symbols-outlined">switch_account</span>
-                  Switch or Add Account
+                  <Icon name="switch_account" size={16} />
+                  <span>Switch account</span>
                 </button>
 
+                <div className="pv-popover-divider" />
+
                 <button
-                  className="gp-popover-item gp-logout-item"
+                  type="button"
+                  className="pv-popover-item pv-logout-item"
                   onClick={handleLogout}
                 >
-                  <span className="material-symbols-outlined">logout</span>
-                  Sign out of PixVerse Account
+                  <Icon name="logout" size={16} />
+                  <span>Sign out</span>
                 </button>
               </div>
             )}
           </div>
-        ) : (
-          <button
-            className="gp-signin-btn"
-            onClick={() => {
-              setAuthMode("login");
-              setAuthError("");
-              setIsAuthModalOpen(true);
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18, marginRight: 6 }}>
-              account_circle
-            </span>
-            Sign in
-          </button>
         )}
       </div>
     </header>

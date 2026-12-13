@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function StoriesModal({
   activeMemory,
   memoryIndex,
@@ -7,12 +9,12 @@ export default function StoriesModal({
   if (!activeMemory) return null;
 
   return (
-    <div className="gp-story-overlay">
-      <div className="gp-story-progress-bar">
+    <div className="pv-story-overlay">
+      <div className="pv-story-progress-bar">
         {activeMemory.photos.map((_, i) => (
-          <div key={i} className="gp-story-seg">
+          <div key={i} className="pv-story-seg">
             <div
-              className={`gp-story-seg-fill ${
+              className={`pv-story-seg-fill ${
                 i < memoryIndex ? "filled" : i === memoryIndex ? "active" : ""
               }`}
             />
@@ -20,30 +22,34 @@ export default function StoriesModal({
         ))}
       </div>
 
-      <div className="gp-story-top">
-        <div className="gp-story-title">
+      <div className="pv-story-top">
+        <div className="pv-story-title">
           <strong>{activeMemory.title}</strong>
-          <span>{activeMemory.photos[memoryIndex]?.dateAdded}</span>
+          <span className="pv-mono">{activeMemory.photos[memoryIndex]?.dateAdded}</span>
         </div>
-        <button className="gp-icon-btn" onClick={onClose}>
-          <span className="material-symbols-outlined">close</span>
+        <button
+          type="button"
+          className="pv-icon-btn"
+          onClick={onClose}
+          aria-label="Close highlight"
+        >
+          <Icon name="close" size={18} />
         </button>
       </div>
 
-      <div className="gp-story-img-container">
+      <div className="pv-story-img-container">
         <img
           src={activeMemory.photos[memoryIndex]?.url}
-          alt="Memory"
+          alt={activeMemory.title}
         />
       </div>
 
-      {/* Touch / Click navigation zones */}
       <div
-        className="gp-story-tap-left"
+        className="pv-story-tap-left"
         onClick={() => setMemoryIndex((i) => Math.max(0, i - 1))}
       />
       <div
-        className="gp-story-tap-right"
+        className="pv-story-tap-right"
         onClick={() => {
           if (memoryIndex < activeMemory.photos.length - 1) {
             setMemoryIndex((i) => i + 1);

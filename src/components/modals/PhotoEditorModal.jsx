@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function PhotoEditorModal({
   editingPhoto,
   activeFilter,
@@ -11,40 +13,40 @@ export default function PhotoEditorModal({
   if (!editingPhoto) return null;
 
   return (
-    <div className="gp-editor-overlay">
-      <div className="gp-editor-topbar">
-        <button className="gp-icon-btn" onClick={onClose} title="Cancel">
-          <span className="material-symbols-outlined">close</span>
+    <div className="pv-editor-overlay">
+      <div className="pv-editor-topbar">
+        <button
+          type="button"
+          className="pv-icon-btn"
+          onClick={onClose}
+          title="Cancel edits"
+          aria-label="Cancel edits"
+        >
+          <Icon name="close" size={18} />
         </button>
-        <h3>Edit Photo</h3>
-        <button className="gp-save-btn" onClick={onSave}>
+        <h3>Adjust exposure & tone</h3>
+        <button type="button" className="pv-btn-primary" onClick={onSave}>
           Save copy
         </button>
       </div>
 
-      <div className="gp-editor-canvas">
+      <div className="pv-editor-canvas">
         <img
           src={editingPhoto.url}
-          alt="Editing"
+          alt={editingPhoto.title || "Editing frame"}
           style={{
             filter: `${photoFilters[activeFilter]} brightness(${editorAdjustments.brightness}%) contrast(${editorAdjustments.contrast}%) saturate(${editorAdjustments.saturation}%)`,
           }}
         />
       </div>
 
-      <div className="gp-editor-toolbox">
-        <div className="gp-editor-tabs">
-          <button className="gp-editor-tab active">
-            Filters & Adjust
-          </button>
-        </div>
-
-        {/* Filter Presets Scroller */}
-        <div className="gp-filter-presets">
+      <div className="pv-editor-toolbox">
+        <div className="pv-filter-presets">
           {Object.entries(photoFilters).map(([name, cssFilter]) => (
             <button
+              type="button"
               key={name}
-              className={`gp-preset-thumb ${activeFilter === name ? "active" : ""}`}
+              className={`pv-preset-thumb ${activeFilter === name ? "active" : ""}`}
               onClick={() => setActiveFilter(name)}
             >
               <img
@@ -57,47 +59,63 @@ export default function PhotoEditorModal({
           ))}
         </div>
 
-        {/* Adjustment Sliders */}
-        <div className="gp-slider-row">
-          <label>Brightness</label>
-          <input
-            type="range"
-            min="50"
-            max="150"
-            value={editorAdjustments.brightness}
-            onChange={(e) =>
-              setEditorAdjustments({
-                ...editorAdjustments,
-                brightness: Number(e.target.value),
-              })
-            }
-          />
-          <label>Contrast</label>
-          <input
-            type="range"
-            min="50"
-            max="150"
-            value={editorAdjustments.contrast}
-            onChange={(e) =>
-              setEditorAdjustments({
-                ...editorAdjustments,
-                contrast: Number(e.target.value),
-              })
-            }
-          />
-          <label>Saturation</label>
-          <input
-            type="range"
-            min="0"
-            max="200"
-            value={editorAdjustments.saturation}
-            onChange={(e) =>
-              setEditorAdjustments({
-                ...editorAdjustments,
-                saturation: Number(e.target.value),
-              })
-            }
-          />
+        <div className="pv-slider-grid">
+          <div className="pv-slider-control">
+            <div className="pv-slider-label">
+              <span>Brightness</span>
+              <span className="pv-mono">{editorAdjustments.brightness}%</span>
+            </div>
+            <input
+              type="range"
+              min="50"
+              max="150"
+              value={editorAdjustments.brightness}
+              onChange={(e) =>
+                setEditorAdjustments({
+                  ...editorAdjustments,
+                  brightness: Number(e.target.value),
+                })
+              }
+            />
+          </div>
+
+          <div className="pv-slider-control">
+            <div className="pv-slider-label">
+              <span>Contrast</span>
+              <span className="pv-mono">{editorAdjustments.contrast}%</span>
+            </div>
+            <input
+              type="range"
+              min="50"
+              max="150"
+              value={editorAdjustments.contrast}
+              onChange={(e) =>
+                setEditorAdjustments({
+                  ...editorAdjustments,
+                  contrast: Number(e.target.value),
+                })
+              }
+            />
+          </div>
+
+          <div className="pv-slider-control">
+            <div className="pv-slider-label">
+              <span>Saturation</span>
+              <span className="pv-mono">{editorAdjustments.saturation}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="200"
+              value={editorAdjustments.saturation}
+              onChange={(e) =>
+                setEditorAdjustments({
+                  ...editorAdjustments,
+                  saturation: Number(e.target.value),
+                })
+              }
+            />
+          </div>
         </div>
       </div>
     </div>

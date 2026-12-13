@@ -1,74 +1,97 @@
+import Icon from "../common/Icon.jsx";
+
 export default function Sidebar({
   sidebarCollapsed,
   activeTab,
   setActiveTab,
   selectedCategory,
   setSelectedCategory,
+  photoCount = 0,
 }) {
   return (
-    <nav className={`gp-sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
-      <div className="gp-nav-list">
-        <button
-          className={`gp-nav-item ${
-            activeTab === "photos" && selectedCategory === "All" ? "active" : ""
-          }`}
-          onClick={() => {
-            setActiveTab("photos");
-            setSelectedCategory("All");
-          }}
-        >
-          <span className="material-symbols-outlined">photo_library</span>
-          <span className="gp-nav-text">Photos</span>
-        </button>
+    <aside className={`pv-sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
+      <div className="pv-nav-group">
+        <span className="pv-nav-section-label">Library</span>
+        <nav className="pv-nav-list" aria-label="Library navigation">
+          <button
+            type="button"
+            className={`pv-nav-item ${
+              activeTab === "photos" && selectedCategory === "All" ? "active" : ""
+            }`}
+            onClick={() => {
+              setActiveTab("photos");
+              setSelectedCategory("All");
+            }}
+            title="Photos"
+          >
+            <Icon name="photo_library" size={18} />
+            <span className="pv-nav-text">Photos</span>
+          </button>
 
-        <button
-          className={`gp-nav-item ${activeTab === "explore" ? "active" : ""}`}
-          onClick={() => setActiveTab("explore")}
-        >
-          <span className="material-symbols-outlined">explore</span>
-          <span className="gp-nav-text">Explore</span>
-        </button>
+          <button
+            type="button"
+            className={`pv-nav-item ${activeTab === "explore" ? "active" : ""}`}
+            onClick={() => setActiveTab("explore")}
+            title="Explore"
+          >
+            <Icon name="explore" size={18} />
+            <span className="pv-nav-text">Explore</span>
+          </button>
 
-        <button
-          className={`gp-nav-item ${activeTab === "favorites" ? "active" : ""}`}
-          onClick={() => {
-            setActiveTab("favorites");
-            setSelectedCategory("All");
-          }}
-        >
-          <span className="material-symbols-outlined">star</span>
-          <span className="gp-nav-text">Favorites</span>
-        </button>
+          <button
+            type="button"
+            className={`pv-nav-item ${activeTab === "favorites" ? "active" : ""}`}
+            onClick={() => {
+              setActiveTab("favorites");
+              setSelectedCategory("All");
+            }}
+            title="Favorites"
+          >
+            <Icon name="star_border" size={18} />
+            <span className="pv-nav-text">Favorites</span>
+          </button>
 
-        <button
-          className={`gp-nav-item ${activeTab === "albums" ? "active" : ""}`}
-          onClick={() => setActiveTab("albums")}
-        >
-          <span className="material-symbols-outlined">photo_album</span>
-          <span className="gp-nav-text">Albums</span>
-        </button>
+          <button
+            type="button"
+            className={`pv-nav-item ${activeTab === "albums" ? "active" : ""}`}
+            onClick={() => setActiveTab("albums")}
+            title="Albums"
+          >
+            <Icon name="photo_album" size={18} />
+            <span className="pv-nav-text">Albums</span>
+          </button>
 
-        <button
-          className={`gp-nav-item ${activeTab === "trash" ? "active" : ""}`}
-          onClick={() => {
-            setActiveTab("trash");
-            setSelectedCategory("All");
-          }}
-        >
-          <span className="material-symbols-outlined">delete</span>
-          <span className="gp-nav-text">Trash</span>
-        </button>
+          <button
+            type="button"
+            className={`pv-nav-item ${activeTab === "trash" ? "active" : ""}`}
+            onClick={() => {
+              setActiveTab("trash");
+              setSelectedCategory("All");
+            }}
+            title="Trash"
+          >
+            <Icon name="delete" size={18} />
+            <span className="pv-nav-text">Trash</span>
+          </button>
+        </nav>
 
-        <div className="gp-sidebar-divider" />
-
-        <button
-          className={`gp-nav-item ${activeTab === "roadmap" ? "active" : ""}`}
-          onClick={() => setActiveTab("roadmap")}
-        >
-          <span className="material-symbols-outlined">lightbulb</span>
-          <span className="gp-nav-text">Suggestions & Roadmap</span>
-        </button>
+        <span className="pv-nav-section-label pv-nav-section-spaced">Workspace</span>
+        <nav className="pv-nav-list" aria-label="Workspace navigation">
+          <button
+            type="button"
+            className={`pv-nav-item ${activeTab === "roadmap" ? "active" : ""}`}
+            onClick={() => setActiveTab("roadmap")}
+            title="Suggestions & roadmap"
+          >
+            <Icon name="lightbulb" size={18} />
+            <span className="pv-nav-text">Suggestions</span>
+          </button>
+        </nav>
       </div>
-    </nav>
+
+      <div className="pv-sidebar-footer">
+        <span className="pv-mono pv-archive-counter">{photoCount} frames</span>
+      </div>
+    </aside>
   );
 }

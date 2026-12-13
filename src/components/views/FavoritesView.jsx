@@ -1,4 +1,5 @@
 import EmptyState from "../common/EmptyState.jsx";
+import PhotoCard from "../gallery/PhotoCard.jsx";
 
 export default function FavoritesView({
   activePhotos,
@@ -6,42 +7,29 @@ export default function FavoritesView({
   setViewingIndex,
 }) {
   return (
-    <div className="gp-favorites-view">
-      <div className="gp-view-header">
-        <h2>⭐ Favorites</h2>
-        <p>Photos you have starred for quick access</p>
+    <div className="pv-favorites-view">
+      <div className="pv-view-header">
+        <h1>Favorites</h1>
+        <p>Frames starred for quick reference</p>
       </div>
 
       {activePhotos.length > 0 ? (
-        <div className="gp-photo-grid">
+        <div className="pv-photo-grid">
           {activePhotos.map((photo, idx) => (
-            <div
+            <PhotoCard
               key={photo.id}
-              className="gp-photo-card"
+              photo={photo}
+              frameNumber={String(idx + 1).padStart(2, "0")}
+              onToggleFavorite={toggleFavorite}
               onClick={() => setViewingIndex(idx)}
-            >
-              <img src={photo.url} alt={photo.title} />
-              <button
-                className="gp-photo-fav-btn active"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleFavorite(photo.id, e);
-                }}
-                title="Remove from favorites"
-              >
-                <span className="material-symbols-outlined">star</span>
-              </button>
-              <div className="gp-photo-bottom-info">
-                <span>{photo.title}</span>
-              </div>
-            </div>
+            />
           ))}
         </div>
       ) : (
         <EmptyState
           icon="star_border"
           title="No favorites yet"
-          description="Star photos that you love to see them grouped here."
+          description="Star photographs in your timeline to gather them in this view."
         />
       )}
     </div>

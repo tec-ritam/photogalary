@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function NewAlbumModal({
   isOpen,
   newAlbumName,
@@ -8,34 +10,40 @@ export default function NewAlbumModal({
   if (!isOpen) return null;
 
   return (
-    <div className="gp-modal-backdrop" onClick={onClose}>
-      <div className="gp-modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="gp-modal-header">
-          <h3>Create new album</h3>
-          <button className="gp-icon-btn" onClick={onClose}>
-            <span className="material-symbols-outlined">close</span>
+    <div className="pv-modal-backdrop" onClick={onClose}>
+      <div className="pv-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="pv-modal-header">
+          <h3>Create album</h3>
+          <button
+            type="button"
+            className="pv-icon-btn"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <Icon name="close" size={18} />
           </button>
         </div>
-        <p>Add a new category or collection to organize your photos</p>
-        <input
-          type="text"
-          className="gp-modal-input"
-          placeholder="Album title (e.g., Summer Trip, Family, Pets)"
-          value={newAlbumName}
-          autoFocus
-          onChange={(e) => setNewAlbumName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && newAlbumName.trim()) {
-              onConfirm();
-            }
-          }}
-        />
-        <div className="gp-modal-actions">
-          <button className="gp-btn-text" onClick={onClose}>
+        <p className="pv-modal-desc">Group related frames into a named collection</p>
+        <div className="pv-input-box" style={{ marginTop: 16 }}>
+          <input
+            type="text"
+            placeholder="Album title (e.g. Summer Trip, Architecture)"
+            value={newAlbumName}
+            autoFocus
+            onChange={(e) => setNewAlbumName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && newAlbumName.trim()) {
+                onConfirm();
+              }
+            }}
+          />
+        </div>
+        <div className="pv-modal-actions">
+          <button type="button" className="pv-btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button className="gp-btn-primary" onClick={onConfirm}>
-            Create
+          <button type="button" className="pv-btn-primary" onClick={onConfirm}>
+            Create album
           </button>
         </div>
       </div>

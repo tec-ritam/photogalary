@@ -1,55 +1,61 @@
+import Icon from "../common/Icon.jsx";
+
 export default function PhotoCard({
   photo,
   isSelected,
   onSelect,
   onToggleFavorite,
   onClick,
+  frameNumber,
 }) {
   return (
     <div
-      className={`gp-photo-card ${isSelected ? "selected" : ""}`}
+      className={`pv-photo-card ${isSelected ? "selected" : ""}`}
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
     >
       <img src={photo.url} alt={photo.title} loading="lazy" />
 
-      {/* Selection Check Circle */}
       {onSelect && (
         <button
-          className={`gp-photo-select-btn ${isSelected ? "selected" : ""}`}
+          type="button"
+          className={`pv-photo-select-btn ${isSelected ? "selected" : ""}`}
           onClick={(e) => {
             e.stopPropagation();
             onSelect(photo.id, e);
           }}
           title="Select photo"
+          aria-label={isSelected ? "Deselect photo" : "Select photo"}
         >
-          <span className="material-symbols-outlined">
-            {isSelected ? "check_circle" : "check"}
-          </span>
+          <Icon name="check" size={14} />
         </button>
       )}
 
-      {/* Quick Favorite Star */}
       {onToggleFavorite && (
         <button
-          className={`gp-photo-fav-btn ${photo.isFavorite ? "active" : ""}`}
+          type="button"
+          className={`pv-photo-fav-btn ${photo.isFavorite ? "active" : ""}`}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite(photo.id, e);
           }}
-          title={photo.isFavorite ? "Unstar" : "Star"}
+          title={photo.isFavorite ? "Remove from favorites" : "Add to favorites"}
+          aria-label={photo.isFavorite ? "Remove from favorites" : "Add to favorites"}
         >
-          <span className="material-symbols-outlined">
-            {photo.isFavorite ? "star" : "star_border"}
-          </span>
+          <Icon name={photo.isFavorite ? "star" : "star_border"} size={14} />
         </button>
       )}
 
-      {/* Hover Bottom Title */}
-      <div className="gp-photo-bottom-info">
-        <span>{photo.title}</span>
-        {photo.uploaderName && (
-          <span className="gp-uploader-tag">👤 {photo.uploaderName}</span>
-        )}
+      <div className="pv-photo-bottom-info">
+        <span className="pv-photo-title">{photo.title}</span>
+        {frameNumber && <span className="pv-mono pv-frame-tag">{frameNumber}</span>}
       </div>
     </div>
   );

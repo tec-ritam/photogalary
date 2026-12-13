@@ -1,5 +1,6 @@
 import PhotoCard from "./PhotoCard.jsx";
 import EmptyState from "../common/EmptyState.jsx";
+import Icon from "../common/Icon.jsx";
 
 export default function TimelineView({
   groupedPhotos,
@@ -12,138 +13,80 @@ export default function TimelineView({
   search,
   user,
   onUploadClick,
-  onOpenAuth,
 }) {
   if (!groupedPhotos || groupedPhotos.length === 0) {
     return (
       <EmptyState
-        icon={search ? "search_off" : user ? "photo_library" : "lock_open"}
-        title={
-          search
-            ? "No photos found"
-            : user
-            ? `Welcome, ${user.name || user.username}!`
-            : "Sign in to your private photo library"
-        }
+        icon={search ? "search_off" : "photo_library"}
+        title={search ? "No matching photos" : "No photos in this library"}
         description={
           search
-            ? `No photos matching "${search}". Try different search terms.`
-            : user
-            ? "Your photo gallery is fresh and completely isolated. Upload your photos to start building your personal albums!"
-            : "Sign in or create a personal account to view, organize, and upload your private photos securely."
+            ? `No frames matched "${search}". Adjust your search query or clear the active category filter.`
+            : "Upload photographs from your device to organize them by date and album."
         }
       >
-        {user ? (
-          !search && (
-            <button
-              type="button"
-              className="gp-btn-primary"
-              style={{
-                marginTop: "1.25rem",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "10px 22px",
-                fontSize: "14px",
-                borderRadius: "24px",
-              }}
-              onClick={onUploadClick}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
-                upload
-              </span>
-              Upload Your First Photo
-            </button>
-          )
-        ) : (
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              justifyContent: "center",
-              marginTop: "1.25rem",
-            }}
+        {user && !search && (
+          <button
+            type="button"
+            className="pv-btn-primary pv-empty-cta"
+            onClick={onUploadClick}
           >
-            <button
-              type="button"
-              className="gp-btn-primary"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "8px 18px",
-                borderRadius: "20px",
-              }}
-              onClick={() => onOpenAuth("login")}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                login
-              </span>
-              Sign In
-            </button>
-            <button
-              type="button"
-              className="gp-btn-secondary"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "8px 18px",
-                borderRadius: "20px",
-              }}
-              onClick={() => onOpenAuth("register")}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                person_add
-              </span>
-              Create Account
-            </button>
-          </div>
+            <Icon name="cloud_upload" size={16} />
+            <span>Upload first photo</span>
+          </button>
         )}
       </EmptyState>
     );
   }
 
   return (
-    <div className="gp-timeline">
-      {groupedPhotos.map((group) => (
-        <div key={group.label} className="gp-timeline-group">
-          <div className="gp-group-header">
-            <div className="gp-group-title-row">
-              <button
-                className="gp-group-select-btn"
-                onClick={() => selectAllInGroup(group.items)}
-                title="Select all photos in this group"
-              >
-                <span className="material-symbols-outlined">
-                  {group.items.every((i) => selectedPhotoIds.has(i.id))
-                    ? "check_circle"
-                    : "radio_button_unchecked"}
-                </span>
-              </button>
-              <h3 className="gp-group-date">{group.label}</h3>
-              <span className="gp-group-count">{group.items.length} photos</span>
+    <div className="pv-timeline">
+      {groupedPhotos.map((group) => {
+        const allSelected = group.items.every((i) => selectedPhotoIds.has(i.id));
+        return (
+          <section key={group.label} className="pv-timeline-group">
+            <div className="pv-group-header">
+              <div className="pv-group-title-row">
+                <button
+                  type="button"
+                  className={`pv-group-select-btn ${allSelected ? "active" : ""}`}
+                  onClick={() => selectAllInGroup(group.items)}
+                  title="Select all photos in this group"
+                  aria-label={`Select all photos in ${group.label}`}
+                >
+                  <Icon
+                    name={allSelected ? "check_circle" : "radio_button_unchecked"}
+                    size={18}
+                  />
+                </button>
+                <h2 className="pv-group-date">{group.label}</h2>
+              </div>
+              <span className="pv-mono pv-group-count">
+                {group.items.length} {group.items.length === 1 ? "frame" : "frames"}
+              </span>
             </div>
-          </div>
 
-          <div className="gp-photo-grid">
-            {group.items.map((photo) => {
-              const isSelected = selectedPhotoIds.has(photo.id);
-              const globalIdx = activePhotos.findIndex((p) => p.id === photo.id);
-              return (
-                <PhotoCard
-                  key={photo.id}
-                  photo={photo}
-                  isSelected={isSelected}
-                  onSelect={toggleSelectPhoto}
-                  onToggleFavorite={toggleFavorite}
-                  onClick={() => setViewingIndex(globalIdx)}
-                />
-              );
-            })}
-          </div>
-        </div>
-      ))}
+            <div className="pv-photo-grid">
+              {group.items.map((photo, localIdx) => {
+                const isSelected = selectedPhotoIds.has(photo.id);
+                const globalIdx = activePhotos.findIndex((p) => p.id === photo.id);
+                const frameNumber = String(localIdx + 1).padStart(2, "0");
+                return (
+                  <PhotoCard
+                    key={photo.id}
+                    photo={photo}
+                    frameNumber={frameNumber}
+                    isSelected={isSelected}
+                    onSelect={toggleSelectPhoto}
+                    onToggleFavorite={toggleFavorite}
+                    onClick={() => setViewingIndex(globalIdx)}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

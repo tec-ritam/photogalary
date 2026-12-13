@@ -1,3 +1,16 @@
+import Icon from "../common/Icon.jsx";
+
+const AVATAR_COLORS = [
+  "#b43b0e",
+  "#1f1b16",
+  "#2d5a43",
+  "#1e4e79",
+  "#6b4c35",
+  "#52525b",
+  "#8c3b2b",
+  "#3b4d3b",
+];
+
 export default function ProfileModal({
   isOpen,
   user,
@@ -14,139 +27,131 @@ export default function ProfileModal({
   if (!isOpen || !user) return null;
 
   return (
-    <div className="gp-modal-backdrop" onClick={onClose}>
+    <div className="pv-modal-backdrop" onClick={onClose}>
       <div
-        className="gp-modal-card gp-profile-modal-card"
+        className="pv-modal-card pv-profile-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="gp-modal-header">
-          <h3>Manage PixVerse Account</h3>
-          <button className="gp-icon-btn" onClick={onClose}>
-            <span className="material-symbols-outlined">close</span>
+        <div className="pv-modal-header">
+          <h3>Account settings</h3>
+          <button
+            type="button"
+            className="pv-icon-btn"
+            onClick={onClose}
+            aria-label="Close settings"
+          >
+            <Icon name="close" size={18} />
           </button>
         </div>
 
-        {/* Profile Overview Banner */}
-        <div className="gp-profile-banner">
+        <div className="pv-profile-banner">
           <div
-            className="gp-profile-avatar-large"
+            className="pv-profile-avatar-large"
             style={{
               backgroundColor:
-                profileForm.avatarColor || user.avatarColor || "#4285f4",
+                profileForm.avatarColor || user.avatarColor || "#b43b0e",
             }}
           >
             {(profileForm.name || user.name || user.username || "P")
               .charAt(0)
               .toUpperCase()}
           </div>
-          <div className="gp-profile-banner-info">
+          <div className="pv-profile-banner-info">
             <h4>{user.name || user.username}</h4>
-            <span className="gp-profile-banner-email">{user.email}</span>
-            <span className="gp-profile-banner-badge">
-              {user.role || "PixVerse Member"}
-            </span>
+            <span className="pv-account-email">{user.email}</span>
+            <span className="pv-account-role">{user.role || "Member"}</span>
           </div>
         </div>
 
-        {/* Account Quick Stats */}
-        <div className="gp-profile-stats-grid">
-          <div className="gp-profile-stat-box">
-            <span className="material-symbols-outlined">cloud_done</span>
-            <div>
-              <strong>{photosCount}</strong>
-              <span>Your Photos</span>
-            </div>
+        <div className="pv-profile-stats-grid">
+          <div className="pv-profile-stat-box">
+            <span className="pv-mono pv-stat-num">{photosCount}</span>
+            <span className="pv-stat-lbl">Photos</span>
           </div>
-          <div className="gp-profile-stat-box">
-            <span className="material-symbols-outlined">star</span>
-            <div>
-              <strong>{favoritesCount}</strong>
-              <span>Favorites</span>
-            </div>
+          <div className="pv-profile-stat-box">
+            <span className="pv-mono pv-stat-num">{favoritesCount}</span>
+            <span className="pv-stat-lbl">Favorites</span>
           </div>
-          <div className="gp-profile-stat-box">
-            <span className="material-symbols-outlined">folder</span>
-            <div>
-              <strong>{albumsCount}</strong>
-              <span>Albums</span>
-            </div>
+          <div className="pv-profile-stat-box">
+            <span className="pv-mono pv-stat-num">{albumsCount}</span>
+            <span className="pv-stat-lbl">Albums</span>
           </div>
         </div>
 
-        {profileMsg && <div className="gp-auth-error">⚠️ {profileMsg}</div>}
+        {profileMsg && (
+          <div className="pv-auth-alert error" role="alert">
+            <Icon name="alert" size={16} />
+            <span>{profileMsg}</span>
+          </div>
+        )}
 
-        {/* Profile Edit Form */}
-        <form onSubmit={onSubmit} className="gp-profile-edit-form">
-          <div className="gp-input-field">
-            <label>Display Name</label>
-            <input
-              type="text"
-              required
-              value={profileForm.name}
-              onChange={(e) =>
-                setProfileForm({ ...profileForm, name: e.target.value })
-              }
-            />
+        <form onSubmit={onSubmit} className="pv-profile-edit-form">
+          <div className="pv-field">
+            <label htmlFor="prof-name">Display name</label>
+            <div className="pv-input-box">
+              <input
+                id="prof-name"
+                type="text"
+                required
+                value={profileForm.name}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, name: e.target.value })
+                }
+              />
+            </div>
           </div>
 
-          <div className="gp-input-field">
-            <label>Email Address</label>
-            <input
-              type="email"
-              required
-              value={profileForm.email}
-              onChange={(e) =>
-                setProfileForm({ ...profileForm, email: e.target.value })
-              }
-            />
+          <div className="pv-field">
+            <label htmlFor="prof-email">Email address</label>
+            <div className="pv-input-box">
+              <input
+                id="prof-email"
+                type="email"
+                required
+                value={profileForm.email}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, email: e.target.value })
+                }
+              />
+            </div>
           </div>
 
-          <div className="gp-input-field">
-            <label>Avatar Color Theme</label>
-            <div className="gp-color-swatches">
-              {[
-                "#4285f4",
-                "#ea4335",
-                "#fbbc04",
-                "#34a853",
-                "#7928ca",
-                "#00acc1",
-                "#e91e63",
-                "#ff6d00",
-              ].map((c) => (
+          <div className="pv-field">
+            <label>Avatar swatch</label>
+            <div className="pv-swatches">
+              {AVATAR_COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
-                  className={`gp-color-circle ${
+                  className={`pv-swatch ${
                     profileForm.avatarColor === c ? "active" : ""
                   }`}
                   style={{ backgroundColor: c }}
                   onClick={() =>
                     setProfileForm({ ...profileForm, avatarColor: c })
                   }
+                  aria-label={`Select color ${c}`}
                 >
-                  {profileForm.avatarColor === c && (
-                    <span className="material-symbols-outlined">check</span>
-                  )}
+                  {profileForm.avatarColor === c && <Icon name="check" size={14} />}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="gp-modal-actions" style={{ marginTop: 20 }}>
+          <div className="pv-modal-actions">
             <button
               type="button"
-              className="gp-btn-text"
+              className="pv-btn-secondary"
               onClick={onClose}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="gp-btn-primary"
+              className="pv-btn-primary"
               disabled={profileLoading}
             >
-              {profileLoading ? "Saving..." : "Save Changes"}
+              {profileLoading ? "Saving" : "Save changes"}
             </button>
           </div>
         </form>

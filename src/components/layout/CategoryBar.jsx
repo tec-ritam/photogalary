@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function CategoryBar({
   categories,
   selectedCategory,
@@ -8,35 +10,40 @@ export default function CategoryBar({
   const allChips = Array.from(new Set(["All", "Favorites", ...(categories || [])]));
 
   return (
-    <div className="gp-filter-chips">
+    <div className="pv-filter-bar" role="region" aria-label="Album filters">
       {allChips.map((cat) => {
         const isDeletable = cat !== "All" && cat !== "Favorites" && cat !== "My Uploads";
         return (
-          <div key={cat} className="gp-filter-chip-wrapper">
+          <div key={cat} className="pv-filter-chip-wrapper">
             <button
-              className={`gp-filter-chip ${selectedCategory === cat ? "active" : ""}`}
+              type="button"
+              className={`pv-filter-chip ${selectedCategory === cat ? "active" : ""}`}
               onClick={() => setSelectedCategory(cat)}
             >
-              {cat === "Favorites" ? "⭐ Favorites" : cat === "My Uploads" ? "📁 My Uploads" : cat}
+              <span>{cat}</span>
             </button>
             {isDeletable && (
               <button
-                className="gp-delete-chip-btn"
+                type="button"
+                className="pv-delete-chip-btn"
                 onClick={(e) => handleDeleteCategory(cat, e)}
-                title={`Delete category "${cat}"`}
+                title={`Delete category ${cat}`}
+                aria-label={`Delete category ${cat}`}
               >
-                ×
+                <Icon name="close" size={12} />
               </button>
             )}
           </div>
         );
       })}
       <button
-        className="gp-filter-chip gp-add-album-chip"
+        type="button"
+        className="pv-filter-chip pv-add-album-chip"
         onClick={onOpenNewAlbumModal}
-        title="Create new category or album"
+        title="Create new album"
       >
-        + New Album
+        <Icon name="add" size={14} />
+        <span>New album</span>
       </button>
     </div>
   );

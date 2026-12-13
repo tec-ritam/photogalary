@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function LightboxModal({
   currentPhoto,
   zoomLevel,
@@ -14,103 +16,118 @@ export default function LightboxModal({
   if (!currentPhoto) return null;
 
   return (
-    <div className="gp-lightbox-overlay">
-      {/* Top Control Bar */}
-      <div className="gp-lightbox-topbar">
+    <div className="pv-lightbox-overlay">
+      <div className="pv-lightbox-topbar">
         <button
-          className="gp-icon-btn"
+          type="button"
+          className="pv-icon-btn"
           onClick={onClose}
-          title="Back"
+          title="Close viewer"
+          aria-label="Close viewer"
         >
-          <span className="material-symbols-outlined">arrow_back</span>
+          <Icon name="arrow_back" size={18} />
         </button>
 
-        <div className="gp-lightbox-title-group">
+        <div className="pv-lightbox-title-group">
           <h3>{currentPhoto.title}</h3>
-          <span>{currentPhoto.dateAdded}</span>
+          <span className="pv-mono">{currentPhoto.dateAdded}</span>
         </div>
 
-        <div className="gp-lightbox-actions">
+        <div className="pv-lightbox-actions">
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={() => setZoomLevel((z) => Math.min(3, z + 0.3))}
-            title="Zoom In"
+            title="Zoom in"
+            aria-label="Zoom in"
           >
-            <span className="material-symbols-outlined">zoom_in</span>
+            <Icon name="zoom_in" size={18} />
           </button>
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={() => setZoomLevel((z) => Math.max(0.5, z - 0.3))}
-            title="Zoom Out"
+            title="Zoom out"
+            aria-label="Zoom out"
           >
-            <span className="material-symbols-outlined">zoom_out</span>
+            <Icon name="zoom_out" size={18} />
           </button>
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={() => setZoomLevel(1)}
-            title="Reset Zoom"
+            title="Reset zoom"
+            aria-label="Reset zoom"
           >
-            <span className="material-symbols-outlined">restart_alt</span>
+            <Icon name="restart_alt" size={18} />
           </button>
 
           <button
-            className={`gp-icon-btn ${currentPhoto.isFavorite ? "active" : ""}`}
+            type="button"
+            className={`pv-icon-btn ${currentPhoto.isFavorite ? "active" : ""}`}
             onClick={() => onToggleFavorite(currentPhoto.id)}
             title="Favorite"
+            aria-label="Toggle favorite"
           >
-            <span className="material-symbols-outlined">
-              {currentPhoto.isFavorite ? "star" : "star_border"}
-            </span>
+            <Icon name={currentPhoto.isFavorite ? "star" : "star_border"} size={18} />
           </button>
 
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={() => onEdit(currentPhoto)}
-            title="Edit Photo (Filters & Adjustments)"
+            title="Edit photo"
+            aria-label="Edit photo"
           >
-            <span className="material-symbols-outlined">tune</span>
+            <Icon name="tune" size={18} />
           </button>
 
           <button
-            className="gp-icon-btn"
+            type="button"
+            className={`pv-icon-btn ${showInfoPanel ? "active" : ""}`}
             onClick={() => setShowInfoPanel((p) => !p)}
-            title="Info / EXIF Details"
+            title="Details"
+            aria-label="Toggle details"
           >
-            <span className="material-symbols-outlined">info</span>
+            <Icon name="info" size={18} />
           </button>
 
           <button
-            className="gp-icon-btn"
+            type="button"
+            className="pv-icon-btn"
             onClick={() => onTrash(currentPhoto.id)}
-            title="Move to Trash"
+            title="Move to trash"
+            aria-label="Move to trash"
           >
-            <span className="material-symbols-outlined">delete</span>
+            <Icon name="delete" size={18} />
           </button>
 
           <a
-            className="gp-icon-btn"
+            className="pv-icon-btn"
             href={currentPhoto.url}
             download={currentPhoto.title}
             target="_blank"
             rel="noreferrer"
             title="Download"
+            aria-label="Download photo"
           >
-            <span className="material-symbols-outlined">download</span>
+            <Icon name="download" size={18} />
           </a>
         </div>
       </div>
 
-      {/* Main Photo Center */}
-      <div className="gp-lightbox-canvas">
+      <div className="pv-lightbox-canvas">
         <button
-          className="gp-nav-arrow gp-arrow-left"
+          type="button"
+          className="pv-nav-arrow pv-arrow-left"
           onClick={onPrev}
           title="Previous photo"
+          aria-label="Previous photo"
         >
-          <span className="material-symbols-outlined">chevron_left</span>
+          <Icon name="chevron_left" size={20} />
         </button>
 
-        <div className="gp-lightbox-img-wrapper">
+        <div className="pv-lightbox-img-wrapper">
           <img
             src={currentPhoto.url}
             alt={currentPhoto.title}
@@ -119,57 +136,60 @@ export default function LightboxModal({
         </div>
 
         <button
-          className="gp-nav-arrow gp-arrow-right"
+          type="button"
+          className="pv-nav-arrow pv-arrow-right"
           onClick={onNext}
           title="Next photo"
+          aria-label="Next photo"
         >
-          <span className="material-symbols-outlined">chevron_right</span>
+          <Icon name="chevron_right" size={20} />
         </button>
       </div>
 
-      {/* Right Info Panel Drawer */}
       {showInfoPanel && (
-        <aside className="gp-info-drawer">
-          <div className="gp-info-header">
-            <h3>Info</h3>
+        <aside className="pv-info-drawer" aria-label="Photo metadata">
+          <div className="pv-info-header">
+            <h3>Details</h3>
             <button
-              className="gp-icon-btn"
+              type="button"
+              className="pv-icon-btn"
               onClick={() => setShowInfoPanel(false)}
+              aria-label="Close details"
             >
-              <span className="material-symbols-outlined">close</span>
+              <Icon name="close" size={18} />
             </button>
           </div>
 
-          <div className="gp-info-body">
-            <div className="gp-info-item">
-              <span className="material-symbols-outlined">calendar_today</span>
+          <div className="pv-info-body">
+            <div className="pv-info-item">
+              <Icon name="calendar_today" size={18} />
               <div>
-                <strong>Date & Time</strong>
-                <p>{currentPhoto.dateAdded || "Today"}</p>
+                <strong>Captured</strong>
+                <p className="pv-mono">{currentPhoto.dateAdded || "Today"}</p>
               </div>
             </div>
 
-            <div className="gp-info-item">
-              <span className="material-symbols-outlined">image</span>
+            <div className="pv-info-item">
+              <Icon name="image" size={18} />
               <div>
-                <strong>File Name</strong>
-                <p>{currentPhoto.title}.jpg</p>
+                <strong>Title</strong>
+                <p>{currentPhoto.title}</p>
               </div>
             </div>
 
-            <div className="gp-info-item">
-              <span className="material-symbols-outlined">category</span>
+            <div className="pv-info-item">
+              <Icon name="category" size={18} />
               <div>
-                <strong>Category / Album</strong>
-                <p>{currentPhoto.category || "General"}</p>
+                <strong>Album</strong>
+                <p>{currentPhoto.category || "My Uploads"}</p>
               </div>
             </div>
 
-            <div className="gp-info-item">
-              <span className="material-symbols-outlined">person</span>
+            <div className="pv-info-item">
+              <Icon name="person" size={18} />
               <div>
-                <strong>Uploaded By</strong>
-                <p>{currentPhoto.uploaderName || "Community"}</p>
+                <strong>Owner</strong>
+                <p>{currentPhoto.uploaderName || "Private archive"}</p>
               </div>
             </div>
           </div>

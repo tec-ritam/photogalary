@@ -54,6 +54,8 @@ import ProfileModal from "./components/modals/ProfileModal.jsx";
 
 // Common Components
 import ToastContainer from "./components/common/ToastContainer.jsx";
+import PixVerseLogo from "./components/common/PixVerseLogo.jsx";
+import LoginPage from "./components/auth/LoginPage.jsx";
 
 /* ── Filter Presets for Google Photo Editor ── */
 const PHOTO_FILTERS = {
@@ -121,6 +123,7 @@ export default function App() {
 
   /* ── Auth & Profile State ── */
   const [user, setUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login"); // "login" | "register" | "forgot"
   const [authForm, setAuthForm] = useState({
@@ -129,7 +132,7 @@ export default function App() {
     password: "",
     confirmPassword: "",
     name: "",
-    avatarColor: "#4285f4",
+    avatarColor: "#b43b0e",
     rememberMe: true,
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -144,7 +147,7 @@ export default function App() {
   const [profileForm, setProfileForm] = useState({
     name: "",
     email: "",
-    avatarColor: "#4285f4",
+    avatarColor: "#b43b0e",
     bio: "",
   });
   const [profileLoading, setProfileLoading] = useState(false);
@@ -199,16 +202,11 @@ export default function App() {
   useEffect(() => {
     async function init() {
       try {
-        const health = await checkBackendHealth();
-        if (health && (health.status === "ok" || health.status === "online")) {
-          setBackendStatus("online");
-        } else {
-          setBackendStatus("online");
-        }
-
         const me = await getMeApi();
         if (me && me.id) {
           setUser(me);
+          setAuthChecking(false);
+
           const [photosRes, catRes, featRes] = await Promise.allSettled([
             fetchPhotosApi(me.id),
             fetchCategoriesApi(me.id),
@@ -232,11 +230,20 @@ export default function App() {
           setUser(null);
           setPhotos([]);
           setCustomCategories(["My Uploads"]);
-          const featRes = await fetchFeaturesApi().catch(() => []);
-          if (Array.isArray(featRes)) setFeatures(featRes);
+          setAuthChecking(false);
         }
+
+        // Run backend health check in background without blocking initial login gate
+        checkBackendHealth()
+          .then((health) => {
+            if (health && (health.status === "ok" || health.status === "online")) {
+              setBackendStatus("online");
+            }
+          })
+          .catch(() => {});
       } catch (e) {
         console.warn("Backend sync notice:", e.message);
+        setAuthChecking(false);
       }
     }
     init();
@@ -380,7 +387,7 @@ export default function App() {
     const ids = Array.from(selectedPhotoIds);
     if (!ids.length) return;
     setPhotos((cur) => cur.map((p) => (ids.includes(p.id) ? { ...p, isTrashed: true } : p)));
-    addToast(`${ids.length} photo(s) moved to Trash 🗑️`, "info");
+    addToast(`${ids.length} photo(s) moved to trash`, "info");
     clearSelection();
     if (backendStatus === "online") {
       try {
@@ -395,7 +402,7 @@ export default function App() {
     const ids = Array.from(selectedPhotoIds);
     if (!ids.length) return;
     setPhotos((cur) => cur.map((p) => (ids.includes(p.id) ? { ...p, isFavorite: fav } : p)));
-    addToast(fav ? `${ids.length} added to Favorites ⭐` : `Removed from Favorites`, "success");
+    addToast(fav ? `${ids.length} added to favorites` : `Removed from favorites`, "success");
     clearSelection();
     try {
       await batchFavoritePhotosApi(ids, fav);
@@ -417,7 +424,7 @@ export default function App() {
         return p;
       })
     );
-    addToast(newFavState ? "Starred in Favorites ⭐" : "Removed from Favorites", "info");
+    addToast(newFavState ? "Added to favorites" : "Removed from favorites", "info");
     try {
       await toggleFavoriteApi(id);
     } catch (err) {
@@ -429,7 +436,7 @@ export default function App() {
     if (e) e.stopPropagation();
     setPhotos((cur) => cur.map((p) => (p.id === id ? { ...p, isTrashed: true } : p)));
     if (viewingIndex !== null) setViewingIndex(null);
-    addToast("Moved to Trash 🗑️", "info");
+    addToast("Moved to trash", "info");
     try {
       await trashPhotoApi(id);
     } catch (err) {
@@ -440,7 +447,7 @@ export default function App() {
   const restorePhoto = async (id, e) => {
     if (e) e.stopPropagation();
     setPhotos((cur) => cur.map((p) => (p.id === id ? { ...p, isTrashed: false } : p)));
-    addToast("Restored from Trash 🔄", "success");
+    addToast("Restored from trash", "success");
     try {
       await restorePhotoApi(id);
     } catch (err) {
@@ -451,7 +458,7 @@ export default function App() {
   const permanentlyDeletePhoto = async (id, e) => {
     if (e) e.stopPropagation();
     setPhotos((cur) => cur.filter((p) => p.id !== id));
-    addToast("Permanently deleted from database 🗑️", "error");
+    addToast("Permanently deleted from archive", "error");
     try {
       await deletePhotoApi(id);
     } catch (err) {
@@ -494,7 +501,7 @@ export default function App() {
     setIsUploading(true);
 
     try {
-      addToast(`Uploading ${rawFiles.length} photo(s) to "${categoryToUse}"...`, "info");
+      addToast(`Uploading ${rawFiles.length} photo(s) to ${categoryToUse}`, "info");
       const res = await uploadPhotosApi(rawFiles, categoryToUse, uploadCustomTitle);
       if (res.photos && res.photos.length > 0) {
         setPhotos((cur) => {
@@ -504,7 +511,7 @@ export default function App() {
         if (categoryToUse !== "My Uploads" && !customCategories.includes(categoryToUse)) {
           setCustomCategories((prev) => [...prev, categoryToUse]);
         }
-        addToast(`🎉 ${res.photos.length} photo(s) saved to "${categoryToUse}"!`, "success");
+        addToast(`${res.photos.length} photo(s) saved to ${categoryToUse}`, "success");
       }
     } catch (err) {
       addToast("Upload error: " + err.message, "error");
@@ -549,7 +556,7 @@ export default function App() {
       setSelectedCategory("All");
     }
 
-    addToast(`Category "${catName}" removed 🗑️`, "info");
+    addToast(`Category "${catName}" removed`, "info");
 
     try {
       await deleteCategoryApi(catName, user ? user.id : null);
@@ -565,7 +572,7 @@ export default function App() {
       setSelectedCategory(trimmed);
       setNewAlbumName("");
       setNewAlbumModalOpen(false);
-      addToast(`Album "${trimmed}" created! 📁`, "success");
+      addToast(`Album "${trimmed}" created`, "success");
       addCategoryApi(trimmed, user ? user.id : null).catch(() => {});
     }
   };
@@ -605,7 +612,7 @@ export default function App() {
 
   const applyEditorEdits = () => {
     if (!editingPhoto) return;
-    addToast("Edits applied to photo! ✨", "success");
+    addToast("Edits applied to photo", "success");
     setEditingPhoto(null);
   };
 
@@ -625,17 +632,20 @@ export default function App() {
         });
         setUser(res.user);
         setIsAuthModalOpen(false);
-        setAuthForm({ username: "", email: "", password: "", confirmPassword: "", name: "", avatarColor: "#4285f4", rememberMe: true });
+        setAuthForm({ username: "", email: "", password: "", confirmPassword: "", name: "", avatarColor: "#b43b0e", rememberMe: true });
         setSelectedCategory("All");
-        addToast(`Welcome back, ${res.user.name || res.user.username}! 👋`, "success");
+        setActiveTab("photos");
+        addToast(`Signed in as ${res.user.name || res.user.username}`, "success");
 
         try {
-          const [freshPhotos, freshCats] = await Promise.all([
+          const [freshPhotos, freshCats, freshFeats] = await Promise.all([
             fetchPhotosApi(res.user.id),
             fetchCategoriesApi(res.user.id),
+            fetchFeaturesApi().catch(() => []),
           ]);
           setPhotos(Array.isArray(freshPhotos) ? freshPhotos : []);
           setCustomCategories(Array.isArray(freshCats) && freshCats.length > 0 ? freshCats : ["My Uploads"]);
+          if (Array.isArray(freshFeats)) setFeatures(freshFeats);
         } catch (syncErr) {
           console.warn("Post-login data sync:", syncErr.message);
         }
@@ -651,14 +661,15 @@ export default function App() {
           email: authForm.email,
           password: authForm.password,
           name: authForm.name,
-          avatarColor: authForm.avatarColor || "#4285f4",
+          avatarColor: authForm.avatarColor || "#b43b0e",
           rememberMe: authForm.rememberMe,
         });
         setUser(res.user);
         setIsAuthModalOpen(false);
-        setAuthForm({ username: "", email: "", password: "", confirmPassword: "", name: "", avatarColor: "#4285f4", rememberMe: true });
+        setAuthForm({ username: "", email: "", password: "", confirmPassword: "", name: "", avatarColor: "#b43b0e", rememberMe: true });
         setSelectedCategory("All");
-        addToast(`Welcome to PixVerse, ${res.user.name || res.user.username}! 🚀`, "success");
+        setActiveTab("photos");
+        addToast(`Account created for ${res.user.name || res.user.username}`, "success");
 
         setPhotos([]);
         setCustomCategories(["My Uploads"]);
@@ -667,9 +678,9 @@ export default function App() {
           email: authForm.email,
           newPassword: authForm.password,
         });
-        setAuthSuccessMsg("Password updated successfully! You can now sign in.");
+        setAuthSuccessMsg("Password updated. You can now sign in.");
         setAuthMode("login");
-        addToast("Password reset successfully! ✨", "success");
+        addToast("Password updated", "success");
         return;
       }
     } catch (err) {
@@ -694,7 +705,7 @@ export default function App() {
         setUser(res.user);
       }
       setProfileModalOpen(false);
-      addToast("Profile details updated successfully! ✨", "success");
+      addToast("Profile settings updated", "success");
     } catch (err) {
       setProfileMsg(err.message || "Failed to update profile");
     } finally {
@@ -709,10 +720,14 @@ export default function App() {
     } catch {}
     setUser(null);
     setUserMenuOpen(false);
+    setAuthMode("login");
+    setAuthError("");
+    setAuthSuccessMsg("");
     setSelectedCategory("All");
+    setActiveTab("photos");
     setPhotos([]);
     setCustomCategories(["My Uploads"]);
-    addToast("Signed out from PixVerse Account", "info");
+    addToast("Signed out of PixVerse", "info");
   };
 
   /* ── Roadmap Feature Handlers ── */
@@ -730,7 +745,7 @@ export default function App() {
       status: "new",
     };
     setFeatures((prev) => [newFeat, ...prev]);
-    addToast("Suggestion submitted to database! 🚀", "success");
+    addToast("Suggestion submitted", "success");
     if (backendStatus === "online") {
       try {
         await addFeatureApi(newFeat);
@@ -746,7 +761,7 @@ export default function App() {
     setFeatures((prev) =>
       prev.map((f) => (f.id === featId ? { ...f, votes: f.votes + 1 } : f))
     );
-    addToast("Upvoted feature! 🚀", "success");
+    addToast("Suggestion upvoted", "success");
     if (backendStatus === "online") {
       try {
         await upvoteFeatureApi(featId);
@@ -770,9 +785,44 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activeMemory, memoryIndex]);
 
+  if (authChecking) {
+    return (
+      <div className="pv-boot-screen">
+        <PixVerseLogo size={32} />
+        <span className="pv-mono pv-boot-label">Loading archive</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <LoginPage
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          backendStatus={backendStatus}
+          authMode={authMode}
+          setAuthMode={setAuthMode}
+          authForm={authForm}
+          setAuthForm={setAuthForm}
+          showPassword={showPassword}
+          setShowPassword={setShowPassword}
+          authLoading={authLoading}
+          authError={authError}
+          setAuthError={setAuthError}
+          authSuccessMsg={authSuccessMsg}
+          onSubmit={handleAuthSubmit}
+        />
+        <ToastContainer toasts={toasts} />
+      </>
+    );
+  }
+
+  const totalNonTrashedCount = photos.filter((p) => !p.isTrashed && (p.userId === user.id || p.user_id === user.id)).length;
+
   return (
-    <div className="gp-app">
-      {/* ── Top Navigation Bar ── */}
+    <div className="pv-app">
+      {/* Top Navigation Bar */}
       <Navbar
         sidebarCollapsed={sidebarCollapsed}
         setSidebarCollapsed={setSidebarCollapsed}
@@ -797,62 +847,55 @@ export default function App() {
         handleLogout={handleLogout}
       />
 
-      {/* ── Main Layout Body (Sidebar + Content) ── */}
-      <div className="gp-body">
-        {/* Left Navigation Sidebar */}
+      {/* Main Layout Body (Sidebar + Content) */}
+      <div className="pv-body">
         <Sidebar
           sidebarCollapsed={sidebarCollapsed}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           selectedCategory={selectedCategory}
           setSelectedCategory={setSelectedCategory}
+          photoCount={totalNonTrashedCount}
         />
 
         {/* Main Content Views */}
-        <main className="gp-main-content">
-          {/* Photos Timeline View */}
-          {activeTab === "photos" && (
-            <>
-              {/* Memories Carousel */}
-              {!search && selectedCategory === "All" && (
-                <MemoriesBar
-                  memoriesList={memoriesList}
-                  onSelectMemory={(mem) => {
-                    setActiveMemory(mem);
-                    setMemoryIndex(0);
-                  }}
+        <main className="pv-main-content">
+          <div className="pv-content-container">
+            {/* Photos Timeline View */}
+            {activeTab === "photos" && (
+              <>
+                {!search && selectedCategory === "All" && (
+                  <MemoriesBar
+                    memoriesList={memoriesList}
+                    onSelectMemory={(mem) => {
+                      setActiveMemory(mem);
+                      setMemoryIndex(0);
+                    }}
+                  />
+                )}
+
+                <CategoryBar
+                  categories={allAvailableCategories}
+                  selectedCategory={selectedCategory}
+                  setSelectedCategory={setSelectedCategory}
+                  handleDeleteCategory={handleDeleteCategory}
+                  onOpenNewAlbumModal={() => setNewAlbumModalOpen(true)}
                 />
-              )}
 
-              {/* Category Chips Bar */}
-              <CategoryBar
-                categories={allAvailableCategories}
-                selectedCategory={selectedCategory}
-                setSelectedCategory={setSelectedCategory}
-                handleDeleteCategory={handleDeleteCategory}
-                onOpenNewAlbumModal={() => setNewAlbumModalOpen(true)}
-              />
-
-              {/* Date-Grouped Timeline Grid */}
-              <TimelineView
-                groupedPhotos={groupedPhotos}
-                activePhotos={activePhotos}
-                selectedPhotoIds={selectedPhotoIds}
-                selectAllInGroup={selectAllInGroup}
-                toggleSelectPhoto={toggleSelectPhoto}
-                toggleFavorite={toggleFavorite}
-                setViewingIndex={setViewingIndex}
-                search={search}
-                user={user}
-                onUploadClick={() => fileInputRef.current && fileInputRef.current.click()}
-                onOpenAuth={(mode) => {
-                  setAuthMode(mode);
-                  setAuthError("");
-                  setIsAuthModalOpen(true);
-                }}
-              />
-            </>
-          )}
+                <TimelineView
+                  groupedPhotos={groupedPhotos}
+                  activePhotos={activePhotos}
+                  selectedPhotoIds={selectedPhotoIds}
+                  selectAllInGroup={selectAllInGroup}
+                  toggleSelectPhoto={toggleSelectPhoto}
+                  toggleFavorite={toggleFavorite}
+                  setViewingIndex={setViewingIndex}
+                  search={search}
+                  user={user}
+                  onUploadClick={() => fileInputRef.current && fileInputRef.current.click()}
+                />
+              </>
+            )}
 
           {/* Favorites View */}
           {activeTab === "favorites" && (
@@ -912,6 +955,7 @@ export default function App() {
               onUpvoteFeature={handleUpvoteFeature}
             />
           )}
+          </div>
         </main>
       </div>
 

@@ -1,3 +1,5 @@
+import Icon from "../common/Icon.jsx";
+
 export default function AlbumsView({
   allAvailableCategories,
   photos,
@@ -6,60 +8,68 @@ export default function AlbumsView({
   onOpenNewAlbumModal,
 }) {
   return (
-    <div className="gp-albums-view">
-      <div
-        className="gp-view-header"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+    <div className="pv-albums-view">
+      <div className="pv-view-header pv-view-header-row">
         <div>
-          <h2>📁 Albums</h2>
-          <p>Your curated photo collections stored in SQLite</p>
+          <h1>Albums</h1>
+          <p>Curated collections synced to your cloud archive</p>
         </div>
-        <button className="gp-upload-btn" onClick={onOpenNewAlbumModal}>
-          <span className="material-symbols-outlined">add</span>
-          New Album
+        <button
+          type="button"
+          className="pv-btn-secondary pv-upload-btn"
+          onClick={onOpenNewAlbumModal}
+        >
+          <Icon name="add" size={16} />
+          <span>New album</span>
         </button>
       </div>
 
-      <div className="gp-albums-grid">
-        {allAvailableCategories.map((catName) => {
+      <div className="pv-albums-grid">
+        {allAvailableCategories.map((catName, idx) => {
           const albumPhotos = photos.filter(
             (p) =>
               !p.isTrashed &&
               (p.category === catName || p.album === catName)
           );
-          const cover =
-            albumPhotos[0]?.url ||
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600";
+          const fallback = idx % 2 === 0 ? "./samples/coast.jpg" : "./samples/courtyard.jpg";
+          const cover = albumPhotos[0]?.url || fallback;
 
           return (
             <div
               key={catName}
-              className="gp-album-item"
+              className="pv-album-item"
               onClick={() => onSelectAlbum(catName)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectAlbum(catName);
+                }
+              }}
             >
-              <div className="gp-album-cover">
+              <div className="pv-album-cover">
                 <img src={cover} alt={catName} />
                 {catName !== "My Uploads" && (
                   <button
-                    className="gp-card-delete-category-btn"
+                    type="button"
+                    className="pv-card-delete-btn"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteCategory(catName, e);
                     }}
-                    title={`Delete album "${catName}"`}
+                    title={`Delete album ${catName}`}
+                    aria-label={`Delete album ${catName}`}
                   >
-                    <span className="material-symbols-outlined">delete</span>
+                    <Icon name="delete" size={16} />
                   </button>
                 )}
               </div>
-              <div className="gp-album-meta">
-                <h4>{catName}</h4>
-                <span>{albumPhotos.length} items</span>
+              <div className="pv-album-meta">
+                <h3>{catName}</h3>
+                <span className="pv-mono">
+                  {albumPhotos.length} {albumPhotos.length === 1 ? "item" : "items"}
+                </span>
               </div>
             </div>
           );
