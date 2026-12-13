@@ -110,6 +110,7 @@ export default function App() {
   /* ── Photo Editor State ── */
   const [editingPhoto, setEditingPhoto] = useState(null);
   const [activeFilter, setActiveFilter] = useState("Original");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [editorAdjustments, setEditorAdjustments] = useState({
     brightness: 100,
     contrast: 100,
@@ -610,10 +611,74 @@ export default function App() {
     setEditorAdjustments({ brightness: 100, contrast: 100, saturation: 100, warmth: 0 });
   };
 
-  const applyEditorEdits = () => {
-    if (!editingPhoto) return;
-    addToast("Edits applied to photo", "success");
-    setEditingPhoto(null);
+  const applyEditorEdits = async () => {
+    if (!editingPhoto || isSavingEdit) return;
+    setIsSavingEdit(true);
+
+    const preset = PHOTO_FILTERS[activeFilter] || "";
+    const filterCss = [
+      preset,
+      `brightness(${editorAdjustments.brightness}%)`,
+      `contrast(${editorAdjustments.contrast}%)`,
+      `saturate(${editorAdjustments.saturation}%)`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const baseTitle = (editingPhoto.title || "Photo").replace(/\s*\([^)]*\)$/, "");
+    const suffix = activeFilter !== "Original" ? activeFilter : "Edited";
+    const copyTitle = `${baseTitle} (${suffix})`;
+    const targetCategory = editingPhoto.category || editingPhoto.album || "My Uploads";
+
+    try {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error("Image could not be loaded for canvas export"));
+        img.src = editingPhoto.url;
+      });
+
+      const canvas = document.createElement("canvas");
+      const maxDim = 2048;
+      let w = img.naturalWidth || 1200;
+      let h = img.naturalHeight || 900;
+      if (w > maxDim || h > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+      ctx.filter = filterCss;
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error("Canvas export failed"))),
+          "image/jpeg",
+          0.92
+        );
+      });
+
+      const editedFile = new File([blob], `${copyTitle}.jpg`, { type: "image/jpeg" });
+      const res = await uploadPhotosApi([editedFile], targetCategory, copyTitle);
+      if (res.photos && res.photos.length > 0) {
+        setPhotos((cur) => {
+          const newIds = new Set(res.photos.map((p) => p.id));
+          return [...res.photos, ...cur.filter((p) => !newIds.has(p.id))];
+        });
+      }
+      addToast(`Saved copy "${copyTitle}"`, "success");
+      setEditingPhoto(null);
+      setViewingIndex(null);
+    } catch (err) {
+      addToast("Could not save edited copy: " + err.message, "error");
+    } finally {
+      setIsSavingEdit(false);
+    }
   };
 
   /* ── Auth Handlers ── */
@@ -992,7 +1057,8 @@ export default function App() {
         editorAdjustments={editorAdjustments}
         setEditorAdjustments={setEditorAdjustments}
         photoFilters={PHOTO_FILTERS}
-        onClose={() => setEditingPhoto(null)}
+        isSaving={isSavingEdit}
+        onClose={() => !isSavingEdit && setEditingPhoto(null)}
         onSave={applyEditorEdits}
       />
 

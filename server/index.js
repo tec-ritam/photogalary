@@ -267,7 +267,15 @@ app.post("/api/photos/upload", authenticateToken, upload.array("images", 10), (r
     }
 
     const host = `${req.protocol}://${req.get("host")}`;
-    const userId = req.user ? req.user.id : (req.body.userId || null);
+    const rawUserId = req.user ? req.user.id : (req.body.userId || null);
+    let userId = null;
+    if (rawUserId !== null && rawUserId !== undefined) {
+      const numericId = Number(rawUserId);
+      if (Number.isInteger(numericId)) {
+        const localUser = db.prepare("SELECT id FROM users WHERE id = ?").get(numericId);
+        if (localUser) userId = localUser.id;
+      }
+    }
     const uploaderName = req.user ? (req.user.name || req.user.username) : (req.body.uploaderName || "User");
     const chosenCategory = (req.body.category || "").trim() || "My Uploads";
     const customTitle = (req.body.title || "").trim();

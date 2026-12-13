@@ -7,6 +7,7 @@ export default function PhotoEditorModal({
   editorAdjustments,
   setEditorAdjustments,
   photoFilters,
+  isSaving = false,
   onClose,
   onSave,
 }) {
@@ -19,14 +20,20 @@ export default function PhotoEditorModal({
           type="button"
           className="pv-icon-btn"
           onClick={onClose}
+          disabled={isSaving}
           title="Cancel edits"
           aria-label="Cancel edits"
         >
           <Icon name="close" size={18} />
         </button>
         <h3>Adjust exposure & tone</h3>
-        <button type="button" className="pv-btn-primary" onClick={onSave}>
-          Save copy
+        <button
+          type="button"
+          className="pv-btn-primary"
+          onClick={onSave}
+          disabled={isSaving}
+        >
+          {isSaving ? "Saving" : "Save copy"}
         </button>
       </div>
 
@@ -69,6 +76,7 @@ export default function PhotoEditorModal({
               type="range"
               min="50"
               max="150"
+              aria-label="Brightness"
               value={editorAdjustments.brightness}
               onChange={(e) =>
                 setEditorAdjustments({
@@ -88,6 +96,7 @@ export default function PhotoEditorModal({
               type="range"
               min="50"
               max="150"
+              aria-label="Contrast"
               value={editorAdjustments.contrast}
               onChange={(e) =>
                 setEditorAdjustments({
@@ -107,6 +116,7 @@ export default function PhotoEditorModal({
               type="range"
               min="0"
               max="200"
+              aria-label="Saturation"
               value={editorAdjustments.saturation}
               onChange={(e) =>
                 setEditorAdjustments({
