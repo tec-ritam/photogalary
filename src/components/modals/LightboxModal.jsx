@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import Icon from "../common/Icon.jsx";
 
 export default function LightboxModal({
@@ -13,7 +14,35 @@ export default function LightboxModal({
   onEdit,
   onTrash,
 }) {
+  const touchStartRef = useRef(null);
+
   if (!currentPhoto) return null;
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!touchStartRef.current || e.changedTouches.length !== 1 || zoomLevel > 1.05) {
+      touchStartRef.current = null;
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) {
+        onNext();
+      } else {
+        onPrev();
+      }
+    }
+  };
 
   return (
     <div className="pv-lightbox-overlay">
@@ -116,7 +145,11 @@ export default function LightboxModal({
         </div>
       </div>
 
-      <div className="pv-lightbox-canvas">
+      <div
+        className="pv-lightbox-canvas"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <button
           type="button"
           className="pv-nav-arrow pv-arrow-left"

@@ -93,7 +93,9 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("photos"); // "photos" | "explore" | "favorites" | "albums" | "trash" | "roadmap"
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    return typeof window !== "undefined" && window.innerWidth <= 768;
+  });
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("gp_dark_mode") === "true";
   });
@@ -914,8 +916,20 @@ export default function App() {
 
       {/* Main Layout Body (Sidebar + Content) */}
       <div className="pv-body">
+        {!sidebarCollapsed && (
+          <div
+            className="pv-sidebar-backdrop"
+            onClick={() => setSidebarCollapsed(true)}
+            aria-hidden="true"
+          />
+        )}
         <Sidebar
           sidebarCollapsed={sidebarCollapsed}
+          onCloseMobileDrawer={() => {
+            if (typeof window !== "undefined" && window.innerWidth <= 768) {
+              setSidebarCollapsed(true);
+            }
+          }}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           selectedCategory={selectedCategory}

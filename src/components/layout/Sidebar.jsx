@@ -2,12 +2,21 @@ import Icon from "../common/Icon.jsx";
 
 export default function Sidebar({
   sidebarCollapsed,
+  onCloseMobileDrawer,
   activeTab,
   setActiveTab,
   selectedCategory,
   setSelectedCategory,
   photoCount = 0,
 }) {
+  const selectNav = (tab, category = null) => {
+    setActiveTab(tab);
+    if (category !== null) {
+      setSelectedCategory(category);
+    }
+    onCloseMobileDrawer?.();
+  };
+
   return (
     <aside className={`pv-sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
       <div className="pv-nav-group">
@@ -18,10 +27,7 @@ export default function Sidebar({
             className={`pv-nav-item ${
               activeTab === "photos" && selectedCategory === "All" ? "active" : ""
             }`}
-            onClick={() => {
-              setActiveTab("photos");
-              setSelectedCategory("All");
-            }}
+            onClick={() => selectNav("photos", "All")}
             title="Photos"
           >
             <Icon name="photo_library" size={18} />
@@ -31,7 +37,7 @@ export default function Sidebar({
           <button
             type="button"
             className={`pv-nav-item ${activeTab === "explore" ? "active" : ""}`}
-            onClick={() => setActiveTab("explore")}
+            onClick={() => selectNav("explore")}
             title="Explore"
           >
             <Icon name="explore" size={18} />
@@ -41,10 +47,7 @@ export default function Sidebar({
           <button
             type="button"
             className={`pv-nav-item ${activeTab === "favorites" ? "active" : ""}`}
-            onClick={() => {
-              setActiveTab("favorites");
-              setSelectedCategory("All");
-            }}
+            onClick={() => selectNav("favorites", "All")}
             title="Favorites"
           >
             <Icon name="star_border" size={18} />
@@ -54,7 +57,7 @@ export default function Sidebar({
           <button
             type="button"
             className={`pv-nav-item ${activeTab === "albums" ? "active" : ""}`}
-            onClick={() => setActiveTab("albums")}
+            onClick={() => selectNav("albums")}
             title="Albums"
           >
             <Icon name="photo_album" size={18} />
@@ -64,10 +67,7 @@ export default function Sidebar({
           <button
             type="button"
             className={`pv-nav-item ${activeTab === "trash" ? "active" : ""}`}
-            onClick={() => {
-              setActiveTab("trash");
-              setSelectedCategory("All");
-            }}
+            onClick={() => selectNav("trash", "All")}
             title="Trash"
           >
             <Icon name="delete" size={18} />
@@ -80,7 +80,7 @@ export default function Sidebar({
           <button
             type="button"
             className={`pv-nav-item ${activeTab === "roadmap" ? "active" : ""}`}
-            onClick={() => setActiveTab("roadmap")}
+            onClick={() => selectNav("roadmap")}
             title="Suggestions & roadmap"
           >
             <Icon name="lightbulb" size={18} />
